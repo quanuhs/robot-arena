@@ -57,15 +57,22 @@ python bot.py
 
 ## Что менять
 
-Откройте [bot.py](bot.py). Опишите стратегию в функции decide(world). Она получает снимок мира, возвращает словарь с действием. Например, робот может искать партнёра на станции.
+Откройте [bot.py](bot.py). В функции `decide` наберите `robot.` и выберите команду из подсказок IDE. Для направлений наберите `robot.move.`. Оставьте аннотацию `robot: State`, чтобы редактор понимал тип переменной. В настройках IDE выберите интерпретатор из папки `.venv`.
 
 ```python
-def decide(world):
-    partners = world.partners()
-    if partners:
-        return {"op": "SHARE"}
-    return {"op": "MOVE", "dir": "E"}
+from robot_arena import Decision, State
+
+def decide(robot: State) -> Decision:
+    if robot.can_pickup:
+        return robot.pickup
+    if robot.partners():
+        return robot.share
+    if robot.can_move(robot.move.east):
+        return robot.move(robot.move.right)
+    return robot.wait
 ```
+
+[Все 14 команд, датчики и примеры](docs/PYTHON.md). Команды без параметров пишутся без скобок. Строка `return robot.move.left` также работает.
 
 Сохраните изменения и перезапустите программу. Не запускайте двух управляющих ботов под одним токеном. Стратегия исполняется на вашем компьютере. Библиотека добавляет номер матча и такта, передаёт ответ и переподключается при разрыве связи.
 

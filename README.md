@@ -26,13 +26,13 @@
 Если установлен Git, используйте
 
 ```bash
-python -m pip install "git+https://github.com/OWNER/REPO.git"
+python -m pip install "git+https://github.com/quanuhs/robot-arena.git"
 ```
 
 Без Git для публичного репозитория с веткой main подойдёт
 
 ```bash
-python -m pip install "https://github.com/OWNER/REPO/archive/refs/heads/main.zip"
+python -m pip install "https://github.com/quanuhs/robot-arena/archive/refs/heads/main.zip"
 ```
 
 Для установки из скачанного репозитория откройте каталог с pyproject.toml и выполните `python -m pip install .`. Для установки из архива преподавателя выполните `python -m pip install robot-arena-v4.8.zip` в папке загрузки. В Linux и macOS можно использовать python3, в Windows — python или py -3. В IDE выберите тот же интерпретатор Python, в который установили библиотеку.

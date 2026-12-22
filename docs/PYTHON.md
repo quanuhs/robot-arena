@@ -1,10 +1,10 @@
 # Команды робота для Python
 
-В [bot.py](../bot.py) оставьте сигнатуру `def decide(robot: State) -> Decision:`. На каждом такте функция получает свежий снимок. Верните одну команду. Выполняется только та команда, которую вы вернули.
+В [bot.py](../bot.py) оставьте сигнатуру `def decide(robot: robotic.State) -> robotic.Decision:`. На каждом такте функция получает свежий снимок. Верните одну команду. Выполняется только та команда, которую вы вернули.
 
 ## Имена для автодополнения
 
-Наберите `robot.ITEMS.` и выберите объект. Имена доступны через аргумент `robot: State` в функции `decide`. Для сравнения используйте `==`.
+Наберите `robot.ITEMS.` и выберите объект. Имена доступны через аргумент `robot: robotic.State` в функции `decide`. Для сравнения используйте `==`.
 
 | Группа | Доступные имена |
 | --- | --- |
@@ -17,9 +17,9 @@
 | `robot.LAYOUTS` | STANDARD, MAZE |
 
 ```python
-from robot_arena import State, Decision
+import robotic
 
-def decide(robot: State) -> Decision:
+def decide(robot: robotic.State) -> robotic.Decision:
     if robot.can_pickup and robot.item_here in (robot.ITEMS.COIN, robot.ITEMS.GEM):
         return robot.pickup
     if robot.look(robot.move.up) == robot.ITEMS.DOOR and robot.holding_key:
@@ -91,13 +91,13 @@ for event in robot.events:
 Пример обхода соседей с подсказками IDE. Расстояние считается по горизонтали и вертикали без учёта стен.
 
 ```python
-from robot_arena import Decision, State
+import robotic
 
-def decide(robot: State) -> Decision:
+def decide(robot: robotic.State) -> robotic.Decision:
     for player in robot.players:
         if player.distance == 1 and player.holding_key:
             return robot.signal(player.id, "Откроешь дверь?")
     return robot.wait
 ```
 
-Если ваша функция уже называется `decide(world: State)`, можно оставить имя `world` и писать `return world.share`. Другой вариант — `from robot_arena import robot` для команд и `world` для доступа к состоянию. Старые словари действий также поддерживаются.
+Если ваша функция уже называется `decide(world: robotic.State)`, можно оставить имя `world` и писать `return world.share`. Другой вариант — `from robotic import robot` для команд и `world` для доступа к состоянию. Старые словари действий также поддерживаются.

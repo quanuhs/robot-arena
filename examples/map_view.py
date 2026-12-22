@@ -1,6 +1,6 @@
 """Read-only local map. Uses the REST API, never sends actions."""
 import tkinter as tk
-from robot_arena import Board, Item, Tile
+from robotic import Board, Item, Tile
 import os, getpass, json, threading
 from urllib.request import Request, urlopen
 from queue import SimpleQueue

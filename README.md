@@ -19,35 +19,47 @@
 4. Оставьте вкладку лобби открытой. После финиша она покажет запись. Робота можно выбрать в таблице или на карте. Для просмотра всех решений выберите «История», для разбора одного шага — «Этот такт». Стрелки ← и → перемещают запись на один такт. Ваш просмотр не влияет на остальных.
 5. Все команды, включая текст SIGNAL, видны любому зрителю по ссылке. Не отправляйте пароли или личные данные.
 
-Скачайте проект через Code → Download ZIP, распакуйте и откройте терминал в каталоге с файлом pyproject.toml. Подойдёт Python 3.10–3.13, рекомендуем 3.12. Для установки зависимостей нужен интернет.
+### Установка по ссылке
 
-Откройте `bot.py` и заполните две строки в начале файла. Ниже пример с вымышленными данными. Скопируйте оба значения из своего лобби.
+Понадобятся Python 3.10 или новее и интернет. В терминале IDE выполните одну из команд ниже. Замените OWNER и REPO на имя владельца и название репозитория. Готовые команды для конкретной версии доступны на GitHub в разделе Actions → Client tests → Summary после успешного запуска.
 
-```python
-SERVER_URL = "http://192.168.1.10:86"
-TOKEN = "ваш_личный_токен"
-```
-
-Адрес указывайте без `/lobby` и `/watch`, токен без `Bearer`. Сохраните файл. Для запуска примеров заполните такие же строки в `examples/collector.py` или `examples/map_view.py`.
-
-**Windows (cmd или PowerShell)**
-
-Если команда `python` недоступна, но работает `py -3`, замените первую строку на `py -3 -m venv .venv`.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe bot.py
-```
-
-**Linux и macOS**
+Если установлен Git, используйте
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-python bot.py
+python -m pip install "git+https://github.com/OWNER/REPO.git"
 ```
+
+Без Git для публичного репозитория с веткой main подойдёт
+
+```bash
+python -m pip install "https://github.com/OWNER/REPO/archive/refs/heads/main.zip"
+```
+
+Для установки из скачанного репозитория откройте каталог с pyproject.toml и выполните `python -m pip install .`. Для установки из архива преподавателя выполните `python -m pip install robot-arena-v4.8.zip` в папке загрузки. В Linux и macOS можно использовать python3, в Windows — python или py -3. В IDE выберите тот же интерпретатор Python, в который установили библиотеку.
+
+### Первый бот
+
+Создайте файл `my_bot.py` в своей папке. Название `robotic.py` помешает импорту библиотеки. Вставьте этот код, заменив пример адреса на адрес из лобби.
+
+```python
+import robotic
+
+def decide(robot: robotic.State) -> robotic.Decision:
+    if robot.can_pickup:
+        return robot.pickup
+    if robot.partners():
+        return robot.share
+    if robot.can_move(robot.move.east):
+        return robot.move.east
+    return robot.wait
+
+robot = robotic.Robot("http://192.168.1.10:86")
+robot.declare(decide)
+```
+
+Запустите `python my_bot.py` и вставьте токен. Для хранения токена в локальном файле можно написать `robot = robotic.Robot(SERVER_URL, token=TOKEN)`. Адрес указывайте без /lobby и /watch, токен без Bearer. В [bot.py](bot.py) и примерах обе настройки уже вынесены в начало файла.
+
+`declare(decide)` подключается к арене и вызывает вашу функцию один раз за такт до завершения матча. Передайте саму функцию без скобок. Для проверки подключения можно вместо стратегии использовать `robot.declare(robot.wait)`. Такая команда повторяется каждый такт.
 
 Если оставить одно из полей пустым, программа проверит соответствующую переменную окружения `ARENA_URL` или `ARENA_KEY`, затем запросит недостающее значение в терминале. Ввод токена скрыт.
 
@@ -57,12 +69,12 @@ python bot.py
 
 ## Что менять
 
-Откройте [bot.py](bot.py). В функции `decide` наберите `robot.` и выберите команду из подсказок IDE. Для предметов и объектов карты наберите `robot.ITEMS.`, для событий — `robot.EVENTS.`. Для направлений наберите `robot.move.`. Оставьте аннотацию `robot: State`, чтобы редактор понимал тип переменной. В настройках IDE выберите интерпретатор из папки `.venv`.
+Откройте [bot.py](bot.py). В функции `decide` наберите `robot.` и выберите команду из подсказок IDE. Для предметов и объектов карты наберите `robot.ITEMS.`, для событий — `robot.EVENTS.`. Для направлений наберите `robot.move.`. Оставьте аннотацию `robot: robotic.State`, чтобы редактор понимал тип переменной. 
 
 ```python
-from robot_arena import Decision, State
+import robotic
 
-def decide(robot: State) -> Decision:
+def decide(robot: robotic.State) -> robotic.Decision:
     if robot.can_pickup and robot.item_here in (robot.ITEMS.COIN, robot.ITEMS.GEM):
         return robot.pickup
     if robot.partners():

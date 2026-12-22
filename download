@@ -1,0 +1,14 @@
+.venv/
+.env*
+!.env.example
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.idea/
+.vscode/
+bot_local.py
+*.csv
+*.jsonl
+data/

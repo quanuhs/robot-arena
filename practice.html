@@ -1,0 +1,343 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контур · Python</title><style>:root{color-scheme:dark;--bg:#09131c;--panel:#11212d;--line:#294050;--muted:#a3b8c5;--green:#76edc5;--ink:#eef4f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header,main{max-width:1700px;margin:auto;padding:16px 3vw}header{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850;letter-spacing:3px}
+a{color:var(--green);text-decoration:none;font-weight:600;cursor:pointer}a:hover{text-decoration:underline}
+#caption,small,p,.dim{color:var(--muted)}small{font-size:13px;display:block;margin:6px 0}
+#badge,.tag,.eyebrow{font-size:13px;font-weight:650;letter-spacing:.7px;color:var(--green)}
+#badge,.tag{background:#193b3c;border-radius:20px;padding:5px 12px}
+h1,h2{line-height:1.15;margin:6px 0 18px}h1{font-size:32px}h2{font-size:20px}
+.line h2{margin:0}.space{flex:1}
+.compact{max-width:510px;margin:9vh auto}.compact article{padding:clamp(20px,4vw,42px)}
+.columns,.stage{display:grid;grid-template-columns:minmax(320px, .85fr) minmax(0,1.35fr);gap:18px;align-items:start}
+article{padding:21px;background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0}
+article+article{margin-top:16px}.line,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.line+.line,.line+div:not(.line),h2+.line,#codes,#recent{margin-top:14px}
+label{display:block;color:var(--muted);font-size:14px;min-width:0;flex:1}
+input,button,select{font:inherit;border:1px solid #345162;border-radius:9px;padding:10px 12px;color:var(--ink);background:#1d3546;max-width:100%}
+input{display:block;background:var(--bg);width:100%;margin:5px 0;color:white}
+input:focus-visible,button:focus-visible{outline:2px solid var(--green)}
+button,select{font-size:14px;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--green);filter:brightness(1.13)}
+button:disabled{opacity:.42;cursor:default}
+.primary{color:#08241f;background:var(--green);border-color:transparent}.danger{color:#ffb6ac;background:#422831;border-color:#634046}
+form button{width:100%;margin-top:15px}#code,#name,.secret{font:bold 23px monospace;letter-spacing:4px}
+#code{text-transform:uppercase}.secret{flex:1;color:var(--green);background:#092027;border:1px dashed #3b8477}
+#token{font:600 16px system-ui;letter-spacing:1px;width:100%}#eye svg{vertical-align:middle}
+#amount{width:70px}#rotate{font-size:20px;padding:6px 13px}.list>.row,.list>a{padding:11px 0;border-bottom:1px solid var(--line)}
+.list>a{display:block}.row button{padding:6px 9px;font-size:13px}
+.row strong{min-width:100px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#697c87}.online{background:var(--green)}
+#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e2fff4;color:#172e31;padding:12px 20px;box-shadow:0 10px 30px #0005;border-radius:12px;z-index:10}
+.stage{grid-template-columns:minmax(0,1fr) clamp(340px,29vw,510px);height:calc(100dvh - 242px);min-height:425px;gap:12px}
+.stage article{height:100%;padding:12px;margin:0;min-height:0}.stage{grid-template-rows:100%}
+.board{display:flex;flex-direction:column;position:relative}
+canvas{width:100%;height:100%;min-height:0;object-fit:contain;cursor:crosshair}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:5px}
+.legend span:nth-child(odd),.legend span:last-child{color:#ffcf77}.legend span:nth-child(2){color:#ff90b5}.legend span:nth-child(4){color:var(--green)}
+#waiting{position:absolute;inset:40% 10% auto;text-align:center;font-size:24px}
+.side{display:flex;flex-direction:column}.side h2{margin:3px 0 8px}
+#rank{height:43%;overflow:auto}#rank button,#log button{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;width:100%;padding:7px;display:flex;gap:9px;font-size:15px}
+#rank button.current,#log button.current{background:#244759}#log{flex:1;overflow:auto;min-height:0;overflow-anchor:none}
+#log button{font:14px/1.4 monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+#rank b{margin-left:auto;font-variant-numeric:tabular-nums}.side .line{margin:10px 0 0;align-items:end}.side select{width:100%;display:block;padding:7px}
+#scope{width:112px}.timeline{margin-top:12px;padding:10px 15px}
+#slider{padding:0;accent-color:var(--green);cursor:pointer;margin:8px 0 3px}#counter{font:16px monospace}
+[hidden]{display:none!important}
+@media(max-width:850px){header{gap:9px;flex-wrap:wrap}#caption{display:none}.columns,.stage{grid-template-columns:1fr;grid-template-rows:auto;height:auto;min-height:0}.stage .side{height:60vh}.timeline{position:sticky;bottom:0}.timeline button,.timeline select{padding:7px}.line{gap:6px}.brand{font-size:16px}article{padding:14px}}
+#programbox{margin:18px 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+#scripts{width:100%;margin-bottom:10px}
+#runStatus{font-size:14px;color:var(--green);white-space:pre-wrap;overflow-wrap:anywhere}
+.editLink{font-size:14px}
+#badgeToggle{display:flex;align-items:center;gap:6px;flex:none}
+#badgeToggle input{width:auto;accent-color:var(--green)}
+#legendBox,#rulesBox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:min(94vw,600px);padding:24px}
+#legendBox::backdrop,#rulesBox::backdrop{background:#010a15aa}
+#opKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}
+#opKeys b{display:inline-grid;place-items:center;vertical-align:middle;background:#051019;border:1.5px solid currentColor;width:26px;height:26px;border-radius:4px;margin-right:8px}
+#opKeys svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
+#rank .winner{color:#ffd36b;font-size:18px}
+
+#dashboard select{display:block;width:100%;margin-top:5px}
+#dashboard .line label{min-width:105px}
+#openwatch{display:inline-block;padding:10px 24px;border-radius:9px}
+#rank button{display:grid;grid-template-columns:22px minmax(0,1fr) 32px 95px 40px;align-items:center;gap:4px;padding:6px 3px}
+#rank button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rank button .intent{font:12px monospace;color:#ffe7a4;padding:4px 2px;background:#1a303d;border-radius:4px;text-align:center}
+.ghostControl{display:flex;align-items:center;gap:6px;flex:none}
+.ghostControl input{width:auto;accent-color:var(--green)}
+#alpha{width:96px;accent-color:var(--green);margin:0;padding:0}
+#alphaValue{font:13px monospace;min-width:34px}
+@media(min-width:851px) and (max-width:1230px){.stage{height:calc(100dvh - 295px)}}
+#waiting{inset:auto 10% 12%;background:#071722ed;padding:8px 16px;font-size:16px;border-radius:20px;pointer-events:none}
+
+.rankHead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#readyCount,.accepted{color:var(--green);font-size:13px;font-variant-numeric:tabular-nums}
+#rankHint{font-size:12px;margin-bottom:6px}
+#rank button{row-gap:1px}
+#rank .timing{grid-column:4;grid-row:2;text-align:center;font:12px monospace;white-space:nowrap}
+#rank button:has(.timing)>:is(span:not(.intent,.timing),small,b){grid-row:1/3}
+#rank button .intent{grid-column:4;grid-row:1}
+#rank button b{grid-column:5}
+#iconAlpha{width:80px;accent-color:var(--green);margin:0;padding:0}
+#iconValue{font:13px monospace;min-width:34px}
+@media(max-width:600px){#iconAlpha,#alpha{width:65px}}
+
+#rulesButton{color:var(--green);font-size:14px;padding:7px 12px}
+#rulesBox{width:min(94vw,600px);max-height:88dvh;color:var(--ink);overscroll-behavior:contain}
+#rulesBox h3{margin:18px 0 6px}
+#rulesBox p{color:#c4d6df;margin:10px 0;font-size:15px}
+#stocks,.rewards>div{background:var(--bg);border-radius:8px;padding:10px;text-align:center}
+#stocks{color:var(--green);font-size:14px}
+.rewards{display:flex;flex-wrap:wrap;gap:6px;color:#ffcf77}
+.rewards>div{flex:1 0 auto}
+.rewards>div:nth-child(2){color:#ff90b5}
+#rulesBox table{border-collapse:collapse;width:100%;font-size:15px}
+#rulesBox caption{color:var(--muted);font-size:13px;text-align:left;padding-bottom:7px}
+#rulesBox :is(th,td){padding:8px 4px;border:1px solid var(--line);text-align:center}
+#rulesBox td b{color:var(--green)}
+#rulesBox th{background:var(--bg);font-size:13px}
+@media(max-width:500px){#rulesBox{padding:14px}#rulesBox h2{font-size:18px}}
+
+#rulesBox .payoffs tbody tr:nth-child(4),#rulesBox .payoffs tbody tr:nth-child(8){border-top:2px solid var(--green)}
+#rulesBox .payoffs td{padding:4px;font-variant-numeric:tabular-nums}
+#rank button{grid-template-columns:22px minmax(0,1fr) 32px 95px 59px}
+
+:root[data-theme=light]{color-scheme:light;--bg:#edf3f7;--panel:#fff;--line:#c6d6e0;--muted:#41596b;--green:#00695c;--ink:#172e42}
+[data-theme=light] :is(button,input,select,textarea,dialog){background-color:var(--panel);color:var(--ink);border-color:#adbfcb}
+[data-theme=light] .primary{background:#00695c;color:#fff}
+[data-theme=light] .danger{background:#fff1ef;color:#a52323}
+[data-theme=light] :is(#badge,.tag,#rank button.current,#log button.current,.secret){background:#d6eeeb;color:#065d53}
+[data-theme=light] :is(#rulesBox p,#legendBox,.legend span,#rank button strong,#rank .winner,.rewards>div){color:var(--ink)}
+[data-theme=light] #rank button span{color:var(--ink)!important}
+[data-theme=light] #rank button .intent{background:var(--bg)}
+[data-theme=light] #waiting{color:#fff}
+[data-theme=light] button:hover{filter:brightness(.96)}
+header{flex-wrap:wrap}
+.rankLabels,#rank button{display:grid;grid-template-columns:42px minmax(0,1fr) 40px minmax(66px,90px) 48px;gap:3px;align-items:center}
+.rankLabels{font-size:11px;color:var(--muted);padding:4px 3px}
+.rankLabels span:nth-child(n+3){text-align:center}
+#rank .winner{font-size:13px;white-space:nowrap}
+#rank .robotNumber{font:bold 13px monospace;border-radius:6px;padding:4px 0;margin:0;text-align:center;border:1px solid #7896a4}
+.paintTools:not([hidden]){display:flex;align-items:center;gap:6px;padding:6px 0;flex-wrap:wrap;font-size:13px}
+.paintTools label{display:flex;align-items:center;gap:6px;flex:none}
+.paintTools button{padding:4px 7px;font-size:12px}
+#botColor{width:37px;height:29px;padding:1px;cursor:pointer;margin:0}
+.practice{font-size:14px;min-width:0}
+.practice .line{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.practice .line select{width:auto;margin:0}
+.practice p{margin:8px 0}
+.practice button,.practice select{padding:7px 9px;font-size:13px}
+.miniMap{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:12px auto;background:var(--line);border:3px solid var(--line);border-radius:8px;overflow:hidden}
+.miniMap button{min-width:0;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:var(--bg);color:var(--ink);font:700 15px monospace;opacity:1}
+.miniMap .wall{background:var(--line)}
+.miniMap button:enabled:hover{box-shadow:inset 0 0 0 2px var(--green)}
+.miniMap .bot1{background:#70ebc8;color:#112532}
+.miniMap .bot2{background:#8cafff;color:#112532}
+.miniMap .bank{background:#166456;color:white}
+.miniMap .coin,.miniMap .key{color:#e6a51a}
+.miniMap .gem{color:#ef428d}
+.practice pre,.history{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;font:13px/1.6 monospace}
+.history div{border-top:1px solid var(--line);padding:4px}
+.history div:first-child,.watch{color:var(--green)}
+</style>
+<style>main{max-width:530px;padding:12px}header{max-width:530px;padding:10px 12px}.miniMap{max-width:385px}.practice .line{justify-content:center}.practice .miniMap button{font-size:clamp(13px,3vw,20px)}</style></head>
+<body><header><b>◈ КОНТУР · Python</b><span class="space"></span><button id="theme">Тема</button></header>
+<main><article id="practice" class="practice"></article></main><script>
+'use strict'
+// Маленькая локальная карта. Сценарий воспроизводим при той же серии команд.
+const Practice=(()=>{
+ const grid=['###########','#....#....#','#....#.##.#','##DH##....#','#.........#','#....S....#','#.......#.#','#.........#','###########']
+ const dirs={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}
+ const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
+ const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])
+ const tile=([x,y])=>grid[y]?.[x]||'#'
+ const item=(w,p)=>w.items.find(q=>same(q,p))
+ const timer=(w,p)=>w.timers.find(q=>same(q,p))
+ const station=[5,5]
+ function start(pos=[2,4],peer=[6,5]){
+   const bot=(id,pos)=>({id,pos,score:0,name:id===1?'Я':'Bot2',item:null,cooldown:0,online:true,ai:id===2})
+   return {grid,match:'practice',me:1,tick:0,robots:[bot(1,pos),bot(2,peer)],
+     items:[[3,1,'gem'],[2,4,'key'],[4,5,'coin'],[8,3,'coin'],[2,7,'coin']],
+     timers:[],actions:{},events:[],messages:[],station_capacity:12,station_charge:[[5,5,12]],layout:'standard',rules:'5.1'}
+ }
+ function advance(w,a,reply){
+   const [b,o]=w.robots,p=b.pos,near=dist(p,o.pos)===1,op=a.op
+   const other={op:reply},charge=w.station_charge[0]
+   const step=(p,d)=>[p[0]+dirs[d][0],p[1]+dirs[d][1]]
+   const free=q=>(tile(q)==='.'||('DH'.includes(tile(q))&&timer(w,q)))&&!w.robots.some(r=>same(q,r.pos))
+   const q=Object.hasOwn(dirs,a.dir)?step(p,a.dir):null
+   w.events=[];w.actions={1:a,2:other};b.cooldown=Math.max(0,b.cooldown-1)
+   const log=(extra={})=>w.events.push({actor:1,type:op,target:a.target,...extra})
+   function scatter(n){
+     const cells=[]
+     grid.forEach((row,y)=>[...row].forEach((t,x)=>{
+       if(t==='.'&&!item(w,[x,y])&&free([x,y])&&!(x===2&&y===2))cells.push([x,y])
+     }))
+     const paths=w.robots.map(r=>{
+       const queue=[r.pos],cost=new Map([[String(r.pos),0]])
+       for(const p of queue)for(const d of Object.keys(dirs)){
+         const q=step(p,d)
+         if(!cost.has(String(q))&&('.D'.includes(tile(q))||tile(q)==='H'&&timer(w,q))){
+           cost.set(String(q),cost.get(String(p))+1);queue.push(q)
+         }
+       }
+       return cost
+     })
+     // Seeded draw keeps the same exercises reproducible.
+     let seed=(w.tick+1)*7919
+     const weighted=cells.filter(([x,y])=>x!==2||y!==4).map(q=>{
+       const [a,b]=paths.map(cost=>cost.get(String(q)))
+       seed=seed*16807%2147483647
+       const weight=q[0]<=4&&q[1]<=2?1.35:1
+       return [q,-Math.log(seed/2147483647)*2**(Math.abs(a-b)+3*Math.max(0,5-Math.min(a,b)))/weight]
+     })
+     weighted.sort((a,b)=>a[1]-b[1])
+     for(const [q] of weighted.slice(0,n))w.items.push([...q,'coin'])
+   }
+   let result='Нет эффекта'
+   if(op==='MOVE'&&q&&free(q)){b.pos=q;result='Шаг'}
+   if(op==='WAIT')result='Ожидание'
+   if(op==='PICKUP'&&!b.item&&item(w,p)){
+     const t=item(w,p);w.items.splice(w.items.indexOf(t),1);log({item:t[2]})
+     if(t[2]==='key'){b.item='key';result='Ключ взят'}
+     else if(t[2]==='gem'){b.score+=5;result='Кристалл +5'}
+     else{
+       b.score++;result='Монета +1'
+       if(charge[2]<12&&w.tick%4===0)charge[2]++
+       else scatter(1)
+     }
+   }
+   if((op==='DROP'||op==='THROW'&&q)&&b.item){
+     let dest=p
+     if(op==='THROW')for(let i=0;i<3;i++){
+       const next=step(dest,a.dir);if(!free(next))break
+       dest=next
+     }
+     if((op==='DROP'||dest!==p)&&tile(dest)==='.'&&!item(w,dest)){
+       w.items.push([...dest,'key']);b.item=null;log();result='Ключ на полу'
+     }
+   }
+   if(q&&!timer(w,q)){
+     const inside='DH'.includes(tile(step(p,'S')))
+     if((op==='OPEN'&&tile(q)==='D'&&(b.item||inside))||(op==='LADDER'&&tile(q)==='H'&&inside)){
+       w.timers.push([...q,14]);log();result='Проход открыт'
+     }
+   }
+   if(a.target===2&&near){
+     if(op==='STEAL'&&!b.cooldown&&!b.item&&o.item){b.item=o.item;o.item=null;b.cooldown=6;log();result='Ключ забран'}
+     if(op==='GIVE'&&b.item&&!o.item){o.item=b.item;b.item=null;log();result='Ключ передан'}
+     if(op==='BOOST'&&reply==='CLIMB'&&a.dir==='N'&&tile(q)==='H'&&!timer(w,q)&&free(step(q,'N'))){
+       o.pos=step(q,'N');other.target=1;log();result='Подсадка'
+     }
+     const h=step(o.pos,'N')
+     if(op==='CLIMB'&&reply==='BOOST'&&tile(h)==='H'&&!timer(w,h)&&free(step(h,'N'))){
+       b.pos=step(h,'N');Object.assign(other,{target:1,dir:'N'});log({actor:2,target:1,type:'BOOST'});result='В зале'
+     }
+   }
+   if(op==='SIGNAL'&&a.target===2&&dist(p,o.pos)<=10)result='Сигнал отправлен'
+   const deal=x=>x==='SHARE'||x==='TAKE'
+   if(charge[2]===12&&deal(op)&&deal(reply)&&dist(p,station)===1&&dist(o.pos,station)===1){
+     const points=op===reply?(op==='SHARE'?[6,6]:[0,0]):op==='TAKE'?[12,0]:[0,12]
+     b.score+=points[0];o.score+=points[1];charge[2]=0;scatter(12)
+     log({type:'PAIR',station,target:2,actions:[op,reply],points});result='Сделка +'+points[0]
+   }
+   w.timers=w.timers.filter(t=>!same(t,station)&&(--t[2]>0||w.robots.some(r=>same(t,r.pos)))).map(([x,y,n])=>[x,y,Math.max(1,n)])
+   if(charge[2]<12)w.timers.push([...station,12-charge[2]])
+   w.tick++;return result
+ }
+ function mount(root,decide,reset){
+   root.innerHTML=`<div class="line"><strong>Полигон</strong><span class="space"></span><small>Локальный тест</small></div>
+   <p>Выберите робота и нажмите на клетку пола. Это начнёт новый тест.</p>
+   <div class="line"><select aria-label="Кого поставить" class="who"><option>1 · Мой</option><option>2 · Партнёр</option></select>
+   <select aria-label="Ответ партнёра" class="reply"><option>SHARE</option><option>TAKE</option><option>WAIT</option><option>BOOST</option><option>CLIMB</option></select></div>
+   <label><input type="checkbox" class="peerKey" style="display:inline;width:auto"> Ключ у партнёра на старте</label>
+   <div class="miniMap"></div><small>● +1　◆ +5　⚿ ключ　S банк 12<br>D дверь　H уступ　Цифры — роботы</small>
+   <div class="line"><button class="play primary">Запуск</button><button class="once">Шаг</button><button class="restart">Сброс</button>
+   <select class="pace" aria-label="Интервал"><option value="800">0,8 с</option><option value="250">0,25 с</option><option value="1500">1,5 с</option></select></div>
+   <p class="summary"></p><pre class="watch"></pre><div class="history"></div>`
+   const find=k=>root.querySelector('.'+k)
+   let spawn=[[2,4],[6,5]],w,interval,playing=false,busy=false,epoch=0
+   function pause(){clearTimeout(interval);playing=false;find('play').textContent='Запуск'}
+   function restart(){
+     epoch++;pause();find('once').disabled=busy;w=start(...spawn)
+     if(find('peerKey').checked){
+       w.items=w.items.filter(t=>t[2]!=='key');w.robots[1].item='key'
+     }
+     find('history').replaceChildren()
+     find('watch').textContent=reset()||'';paint()
+   }
+   function paint(){
+     const map=find('miniMap');map.replaceChildren()
+     grid.forEach((row,y)=>[...row].forEach((t,x)=>{
+       const q=[x,y],r=w.robots.find(r=>same(r.pos,q)),v=item(w,q)?.[2]
+       const cell=document.createElement('button')
+       cell.className=r?'bot'+r.id:v||({'#':'wall',S:'bank'}[t]||'')
+       cell.textContent=r?.id||({key:'⚿',coin:'●',gem:'◆'}[v])||(t==='.'||t==='#'?'':timer(w,q)&&t!=='S'?'↕':t)
+       cell.disabled=t!=='.';cell.title='('+x+', '+y+') '+(v||t)
+       cell.onclick=()=>{
+         const i=find('who').selectedIndex
+         if(same(q,spawn[1-i]))return
+         spawn[i]=q;restart()
+       }
+       map.append(cell)
+     }))
+     const [b,o]=w.robots
+     find('summary').textContent='Такт '+w.tick+' · ('+b.pos.join(', ')+') · Счёт '+b.score+' / '+o.score+' · S '+w.station_charge[0][2]+'/12 · '+(b.item?'⚿ в руке':'Руки свободны')
+   }
+   async function once(){
+     if(busy)return
+     busy=true;find('once').disabled=true
+     const at=epoch,reply=find('reply').value
+     try{
+       const out=await decide(structuredClone(w))
+       if(at!==epoch)return
+       const a=out.action,result=advance(w,a,reply)
+       const row=document.createElement('div')
+       row.textContent=[w.tick+' ·',a.op,a.dir,a.target&&'→ '+a.target,a.text,'·',result].filter(Boolean).join(' ')
+       const list=find('history');list.prepend(row)
+       if(list.children.length>200)list.lastChild.remove()
+       find('watch').textContent=out.detail||'';paint()
+     }catch(e){if(at===epoch){pause();find('watch').textContent=e.message}}
+     finally{busy=false;find('once').disabled=playing}
+     if(playing&&at===epoch)interval=setTimeout(once,+find('pace').value)
+   }
+   find('peerKey').onchange=restart
+   find('restart').onclick=restart;find('once').onclick=once
+   find('play').onclick=()=>{
+     if(playing){pause();find('once').disabled=busy}
+     else if(!busy){playing=true;find('play').textContent='Пауза';once()}
+   }
+   restart();return restart
+ }
+ return {start,advance,mount}
+})()
+
+</script><script>
+'use strict'
+;(()=>{
+ const key='kontur:theme',button=document.getElementById('theme')
+ function paint(light){
+   document.documentElement.dataset.theme=light?'light':'dark'
+   button.textContent=light?'☾ Тёмная':'☀ Светлая'
+   button.title='Переключить тему'
+ }
+ let light=false
+ try{light=localStorage.getItem(key)==='light'}catch{}
+ paint(light)
+ button.onclick=()=>{
+   paint(document.documentElement.dataset.theme!=='light')
+   try{localStorage.setItem(key,document.documentElement.dataset.theme)}catch{}
+ }
+ window.addEventListener('storage',e=>{if(e.key===key)paint(e.newValue==='light')})
+})()
+
+</script>
+<script>
+Practice.mount(document.getElementById('practice'),async w=>{
+ const res=await fetch(location.href,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(w)})
+ if(!res.ok)throw Error('Проверьте, запущен ли Python')
+ const out=await res.json()
+ if(out.error)throw Error(out.error)
+ return out
+},()=> 'Выберите старт и нажмите «Шаг»')
+</script></body></html>

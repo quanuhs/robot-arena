@@ -2,6 +2,10 @@
 from random import choice
 from robot_arena import Robot, DIRS, step
 
+# Вставьте значения из лобби между кавычками. Перед публикацией очистите токен.
+SERVER_URL = ""  # «Адрес для программы», например http://192.168.1.10:86
+TOKEN = ""       # Личный токен игрока без слова Bearer
+
 
 def decide(world):
     if world.items.get(world.pos) in ("coin", "gem"):
@@ -16,4 +20,4 @@ def decide(world):
 
 
 if __name__ == "__main__":
-    Robot().run(decide)
+    Robot(url=SERVER_URL.strip(), key=TOKEN.strip()).run(decide)

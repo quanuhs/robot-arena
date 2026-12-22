@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+kontur_robot_arena.egg-info/PKG-INFO
+kontur_robot_arena.egg-info/SOURCES.txt
+kontur_robot_arena.egg-info/dependency_links.txt
+kontur_robot_arena.egg-info/requires.txt
+kontur_robot_arena.egg-info/top_level.txt
+robot_arena/__init__.py
+tests/test_bots.py

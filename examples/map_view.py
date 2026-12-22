@@ -5,8 +5,12 @@ from urllib.request import Request, urlopen
 from queue import SimpleQueue
 from time import sleep
 
-url = os.getenv("ARENA_URL") or input("Адрес арены: ").strip()
-key = os.getenv("ARENA_KEY") or getpass.getpass("Токен: ").strip()
+# Вставьте значения из лобби между кавычками. Перед публикацией очистите токен.
+SERVER_URL = ""  # «Адрес для программы», например http://192.168.1.10:86
+TOKEN = ""       # Личный токен игрока без слова Bearer
+
+url = SERVER_URL.strip() or os.getenv("ARENA_URL") or input("Адрес арены: ").strip()
+key = TOKEN.strip() or os.getenv("ARENA_KEY") or getpass.getpass("Токен: ").strip()
 req = Request(url.rstrip("/") + "/api/v1/state", headers={"Authorization":"Bearer "+key})
 frames = SimpleQueue()
 

@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: kontur-robot-arena
+Version: 4.5.0
+Summary: Python client for the Контур classroom robot arena
+Requires-Python: >=3.10
+Requires-Dist: websockets<17,>=14

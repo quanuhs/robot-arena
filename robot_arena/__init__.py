@@ -67,6 +67,7 @@ class State(Board):
     """Снимок карты, датчики и команды для функции decide(robot: State)."""
     def __init__(self, data: dict[str, Any]) -> None:
         super().__init__(data)
+        self.memory: dict[str, Any] = {}
         self.me: RobotInfo = self.robots[self.id]
         self.pos: Position = self.me.pos
         self.events: list[Event] = [Event(e) for e in data["events"]]
@@ -191,6 +192,7 @@ class Robot:
 
     def run(self, decide: Callable[[State], Decision | Mapping[str, Any] | None]) -> None:
         last = phase = None
+        memory: dict[str, Any] = {}
         while True:
             try:
                 with connect(self.url, additional_headers={"Authorization": "Bearer " + self.key},
@@ -207,9 +209,13 @@ class Robot:
                         if (not data["active"] or data["status"] not in (Phase.RUNNING, Phase.PAUSED)
                                 or data["submitted"] or current == last):
                             continue
+                        if last is None or last[0] != current[0]:
+                            memory.clear()
                         last = current
                         try:
-                            action = _action(decide(State(data)))
+                            state = State(data)
+                            state.memory = memory
+                            action = _action(decide(state))
                             payload = json.dumps({**action, "match": last[0], "tick": last[1]})
                         except Exception:
                             traceback.print_exc()

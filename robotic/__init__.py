@@ -9,7 +9,10 @@ from robot_arena import (
 )
 from robot_arena import Robot as _Client
 
+from .practice import test as test
+
 __all__ = [
+    "test",
     "Robot", "State", "Decision", "Strategy", "Action", "Direction", "Item",
     "Layout", "Operation", "Phase", "Player", "Position", "Tile", "Commands",
     "Board", "Event", "EventType", "Message", "PreviousAction", "RobotInfo",
@@ -21,6 +24,8 @@ Strategy = Callable[[State], Decision | Mapping[str, Any] | None]
 
 class Robot(_Client, Commands):
     """Робот на арене. Если токен не указан, клиент запросит его в терминале."""
+
+    test = staticmethod(test)
 
     def __init__(self, url: str | None = None, token: str | None = None, *,
                  key: str | None = None) -> None:

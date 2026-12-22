@@ -1,5 +1,6 @@
 """Стартовый бот. Измените decide и запустите python bot.py."""
 from random import choice
+import sys
 import robotic
 
 # Вставьте значения из лобби между кавычками. Перед публикацией очистите токен.
@@ -20,5 +21,8 @@ def decide(robot: robotic.State) -> robotic.Decision:
 
 
 if __name__ == "__main__":
+    if "--test" in sys.argv:
+        robotic.test(decide)
+        sys.exit()
     robot = robotic.Robot(SERVER_URL, token=TOKEN)
     robot.declare(decide)

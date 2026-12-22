@@ -1,4 +1,8 @@
-<!doctype html><html lang="ru"><head><style>:root{color-scheme:dark;--bg:#09131c;--panel:#11212d;--line:#294050;--muted:#a3b8c5;--green:#76edc5;--ink:#eef4f7}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Контур · Редактор</title>
+
+
+<style>:root{color-scheme:dark;--bg:#09131c;--panel:#11212d;--line:#294050;--muted:#a3b8c5;--green:#76edc5;--ink:#eef4f7}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 header,main{max-width:1700px;margin:auto;padding:16px 3vw}header{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850;letter-spacing:3px}
@@ -50,10 +54,13 @@ canvas{width:100%;height:100%;min-height:0;object-fit:contain;cursor:crosshair}
 .editLink{font-size:14px}
 #badgeToggle{display:flex;align-items:center;gap:6px;flex:none}
 #badgeToggle input{width:auto;accent-color:var(--green)}
-#legendBox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:min(94vw,600px);padding:24px}
-#legendBox::backdrop{background:#010a15aa}
+#legendBox,#rulesBox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:min(94vw,600px);padding:24px}
+#legendBox::backdrop,#rulesBox::backdrop{background:#010a15aa}
 #opKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}
-#opKeys b{display:inline-block;background:#08222c;color:var(--green);min-width:52px;padding:3px 6px;border-radius:6px;text-align:center;margin-right:8px}
+#opKeys b{display:inline-grid;place-items:center;vertical-align:middle;background:#051019;border:1.5px solid currentColor;width:26px;height:26px;border-radius:4px;margin-right:8px}
+#opKeys svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
+#rank .winner{color:#ffd36b;font-size:18px}
+
 #dashboard select{display:block;width:100%;margin-top:5px}
 #dashboard .line label{min-width:105px}
 #openwatch{display:inline-block;padding:10px 24px;border-radius:9px}
@@ -65,7 +72,52 @@ canvas{width:100%;height:100%;min-height:0;object-fit:contain;cursor:crosshair}
 #alpha{width:96px;accent-color:var(--green);margin:0;padding:0}
 #alphaValue{font:13px monospace;min-width:34px}
 @media(min-width:851px) and (max-width:1230px){.stage{height:calc(100dvh - 295px)}}
-</style><style>body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#waiting{inset:auto 10% 12%;background:#071722ed;padding:8px 16px;font-size:16px;border-radius:20px;pointer-events:none}
+
+.rankHead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#readyCount,.accepted{color:var(--green);font-size:13px;font-variant-numeric:tabular-nums}
+#rankHint{font-size:12px;margin-bottom:6px}
+#rank button{row-gap:1px}
+#rank .timing{grid-column:4;grid-row:2;text-align:center;font:12px monospace;white-space:nowrap}
+#rank button:has(.timing)>:is(span:not(.intent,.timing),small,b){grid-row:1/3}
+#rank button .intent{grid-column:4;grid-row:1}
+#rank button b{grid-column:5}
+#iconAlpha{width:80px;accent-color:var(--green);margin:0;padding:0}
+#iconValue{font:13px monospace;min-width:34px}
+@media(max-width:600px){#iconAlpha,#alpha{width:65px}}
+
+#rulesButton{color:var(--green);font-size:14px;padding:7px 12px}
+#rulesBox{width:min(94vw,600px);max-height:88dvh;color:var(--ink);overscroll-behavior:contain}
+#rulesBox h3{margin:18px 0 6px}
+#rulesBox p{color:#c4d6df;margin:10px 0;font-size:15px}
+#stocks,.rewards>div{background:var(--bg);border-radius:8px;padding:10px;text-align:center}
+#stocks{color:var(--green);font-size:14px}
+.rewards{display:flex;flex-wrap:wrap;gap:6px;color:#ffcf77}
+.rewards>div{flex:1 0 auto}
+.rewards>div:nth-child(2){color:#ff90b5}
+#rulesBox table{border-collapse:collapse;width:100%;font-size:15px}
+#rulesBox caption{color:var(--muted);font-size:13px;text-align:left;padding-bottom:7px}
+#rulesBox :is(th,td){padding:8px 4px;border:1px solid var(--line);text-align:center}
+#rulesBox td b{color:var(--green)}
+#rulesBox th{background:var(--bg);font-size:13px}
+@media(max-width:500px){#rulesBox{padding:14px}#rulesBox h2{font-size:18px}}
+
+#rulesBox .payoffs tbody tr:nth-child(4),#rulesBox .payoffs tbody tr:nth-child(8){border-top:2px solid var(--green)}
+#rulesBox .payoffs td{padding:4px;font-variant-numeric:tabular-nums}
+#rank button{grid-template-columns:22px minmax(0,1fr) 32px 95px 59px}
+
+:root[data-theme=light]{color-scheme:light;--bg:#edf3f7;--panel:#fff;--line:#c6d6e0;--muted:#41596b;--green:#00695c;--ink:#172e42}
+[data-theme=light] :is(button,input,select,textarea,dialog){background-color:var(--panel);color:var(--ink);border-color:#adbfcb}
+[data-theme=light] .primary{background:#00695c;color:#fff}
+[data-theme=light] .danger{background:#fff1ef;color:#a52323}
+[data-theme=light] :is(#badge,.tag,#rank button.current,#log button.current,.secret){background:#d6eeeb;color:#065d53}
+[data-theme=light] :is(#rulesBox p,#legendBox,.legend span,#rank button strong,#rank .winner,.rewards>div){color:var(--ink)}
+[data-theme=light] #rank button span{color:var(--ink)!important}
+[data-theme=light] #rank button .intent{background:var(--bg)}
+[data-theme=light] #waiting{color:#fff}
+[data-theme=light] button:hover{filter:brightness(.96)}
+header{flex-wrap:wrap}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header,main{max-width:none;width:100%;padding:10px 16px}
 header{gap:10px;flex-wrap:wrap;margin:0}header .brand{font-size:17px}
 main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
@@ -125,42 +177,92 @@ dialog::backdrop{background:#020b14b8}li{margin:12px 0}
 @media(max-width:1100px){header,main{padding:8px}#tools button{font-size:12px}}
 
 [data-kind=loop],[data-add=loop],[data-kind=end],[data-add=end]{--tone:#fc99af}
-</style>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Контур · Редактор</title>
-
-
-</head><body>
-<header><a href="/" class="brand">◈ КОНТУР</a><b>Схемы</b>
+#zoomValue{min-width:66px;font-variant-numeric:tabular-nums}
+#zoomRange{width:98px;padding:0;accent-color:var(--green)}
+#memoryRows>div{display:grid;grid-template-columns:24px 1.5fr 1fr;gap:6px;align-items:center;font-size:13px}
+#memoryRows input{min-width:0;padding:6px}
+#memoryRows output{grid-column:2/4;color:var(--green)}
+details>summary{cursor:pointer;color:var(--green);margin:10px 0}
+#practice{margin-bottom:20px}
+.node h3:before{display:none}
+.inlet{position:absolute;left:-7px;top:14px;background:var(--tone);border-radius:50%;width:14px;height:14px;border:2px solid var(--tone);pointer-events:auto}
+.inlet.none{background:var(--panel)}
+.inlet.multi{left:-13px;top:9px;width:25px;height:24px;border-radius:6px;outline:2px solid var(--tone);outline-offset:2px;color:var(--bg);font:bold 12px/20px monospace;text-align:center}
+.node:has(.multi) h3{padding-left:20px}
+.port.branch:after{border-radius:2px;transform:rotate(45deg);width:11px;height:11px;right:-6px}
+.port.branch.no{--tone:#fc907f}
+.port.branch.yes{--tone:#79debc}
+.port .unlink{float:left;display:inline-block;font-size:16px;line-height:15px;width:23px;text-align:center;border-radius:4px;color:var(--muted)}
+.port .unlink:hover{background:#993452;color:white}
+[data-theme=light] #view{background:radial-gradient(#bed0dc 1px,transparent 1.3px) 0 0/19px 19px,#f6f9fc}
+[data-theme=light] .node{background:white;box-shadow:0 6px 16px #28445b19}
+[data-theme=light] .node.focused{outline-color:#152f45}
+[data-theme=light] .node.lit{box-shadow:0 0 0 6px #38d6a984}
+[data-theme=light] :is(.node,[data-add]){color:var(--tone)}
+[data-theme=light] .body{color:var(--ink)}
+[data-theme=light] :is([data-kind=state],[data-add=state]){--tone:#006f92}
+[data-theme=light] :is([data-kind=test],[data-add=test]){--tone:#8c5200}
+[data-theme=light] :is([data-kind=act],[data-add=act],.port.branch.yes){--tone:#007955}
+[data-theme=light] :is([data-kind=set],[data-add=set]){--tone:#7037a1}
+[data-theme=light] :is([data-kind=loop],[data-add=loop],[data-kind=end],[data-add=end]){--tone:#234e9e}
+[data-theme=light] .port{background:transparent;color:var(--tone)}
+[data-theme=light] .port.branch.no{--tone:#ba3823}
+[data-theme=light] .port.empty:after{background:white}
+[data-theme=light] .port.pending,[data-theme=light] .port:hover{background:#e2eef5}
+[data-theme=light] footer{background:var(--bg)}
+[data-theme=light] #status.error{color:#aa1d2b}
+[data-theme=light] #note{color:#87540b}
+[data-theme=light] #frame{color:#14539e}
+[data-theme=light] #fields textarea{color:var(--ink)}
+[data-theme=light] .note{color:white}
+.practice{font-size:14px;min-width:0}
+.practice .line{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.practice .line select{width:auto;margin:0}
+.practice p{margin:8px 0}
+.practice button,.practice select{padding:7px 9px;font-size:13px}
+.miniMap{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:12px auto;background:var(--line);border:3px solid var(--line);border-radius:8px;overflow:hidden}
+.miniMap button{min-width:0;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:var(--bg);color:var(--ink);font:700 15px monospace;opacity:1}
+.miniMap .wall{background:var(--line)}
+.miniMap button:enabled:hover{box-shadow:inset 0 0 0 2px var(--green)}
+.miniMap .bot1{background:#70ebc8;color:#112532}
+.miniMap .bot2{background:#8cafff;color:#112532}
+.miniMap .bank{background:#166456;color:white}
+.miniMap .coin,.miniMap .key{color:#e6a51a}
+.miniMap .gem{color:#ef428d}
+.practice pre,.history{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;font:13px/1.6 monospace}
+.history div{border-top:1px solid var(--line);padding:4px}
+.history div:first-child,.watch{color:var(--green)}
+</style></head><body>
+<header><a href="#" class="brand">◈ КОНТУР</a><b>Схемы</b>
 <select id="files" aria-label="Локальные схемы"></select><button id="new">Новая</button>
 <button id="save" class="primary">Сохранить</button><button id="export">Скачать</button>
 <button id="import">Загрузить</button><input type="file" id="file" accept=".json,application/json" hidden>
-<span class="space"></span><button id="help">Как работать</button></header>
+<span class="space"></span><button id="practiceBtn" class="primary">▶ Полигон</button><button id="help">Как работать</button><button id="theme">Тема</button></header>
 <main>
 <section id="tools" class="line"><input id="title" maxlength="48" aria-label="Название схемы">
 <button data-add="state">+ Состояние</button><button data-add="test">+ Условие</button>
 <button data-add="set">+ Память</button><button data-add="act">+ Действие</button>
 <button data-add="loop">+ Обход роботов</button><button data-add="end">+ Дальше</button><button id="note">+ Комментарий</button><button id="frame">+ Область</button>
 <span class="space"></span><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button>
-<button id="less">−</button><button id="fit">Вписать</button><button id="more">+</button></section>
+<button id="less" title="Отдалить">−</button><input id="zoomRange" type="range" min="5" max="300" aria-label="Масштаб"><button id="more" title="Приблизить">+</button><button id="zoomValue" title="Вернуть 100 %">100%</button><button id="fit">Вписать</button></section>
 <div class="work"><div id="view" tabindex="0"><div id="pad"><div id="plane">
 <div id="frames"></div><svg id="edges" width="1" height="1"></svg><div id="nodes"></div><div id="notes"></div><div id="marquee" hidden></div></div></div></div>
-<aside><h2 id="selected"></h2><section id="fields"></section>
+<aside><section id="practice" class="practice" hidden></section><details id="memory"><summary>Память · 8 регистров</summary><small>Задайте имя и начальное значение. Под строкой видно текущее значение.</small><div id="memoryRows"></div></details><hr><h2 id="selected"></h2><section id="fields"></section>
 <div class="line edits"><button id="copy" title="Ctrl+C">Копировать</button><button id="cut" title="Ctrl+X">Вырезать</button><button id="paste" title="Ctrl+V">Вставить</button>
 <button id="duplicate" title="Ctrl+D">Дублировать</button><button class="danger" id="del">Удалить</button></div>
-<hr><h2>Пробный запуск</h2><p>Локальный снимок. Робот №1 в центре, №2 справа. Меняйте входные данные для следующего шага.</p>
+<hr><details><summary>Тест на одном снимке</summary><p>Локальный снимок. Робот №1 в центре, №2 справа. Меняйте входные данные для следующего шага.</p>
 <div class="line"><label>Очки №1<input type="number" id="scoreOne" step="0.5" value="10" min="0"></label><label>Очки №2<input type="number" id="scoreTwo" step="0.5" value="30" min="0"></label></div>
 <label>Прошлый ход №2<select id="lastOp"><option value="">Нет</option></select></label>
 <label>Под роботом<select id="under"><option value="">Пол</option><option value="key">Ключ</option><option value="coin">Монета</option><option value="gem">Кристалл</option></select></label>
 <label>Справа<select id="east"><option value=".">Свободно</option><option value="#">Стена</option><option value="robot" selected>Робот №2</option><option value="D">Дверь</option><option value="S">Станция</option><option value="stationPair">Станция и робот №2 напротив</option></select></label>
 <label class="line"><input id="held" type="checkbox">Ключ в руке</label>
 <div class="line"><button id="step" class="primary">Шаг</button><button id="reset">Сброс</button></div>
-<pre id="trace"></pre>
+<pre id="trace"></pre></details>
 <hr><button id="remove" class="danger">Удалить локальный файл</button>
 </aside></div>
 <footer><span id="status" role="status"></span><button id="check">Проверить схему</button></footer>
 </main>
-<dialog id="guide"><h2>Выделение и оформление</h2>
+<dialog id="guide"><h2>Полигон и память</h2><p>Откройте полигон, выберите стартовую клетку, нажмите «Шаг» или «Запуск». Для смены напарника выберите №2 и щёлкните по полу. Ответ напарника можно менять между шагами. На этой карте два робота, одна станция и упрощённое размещение монет. При сбросе восстанавливаются стартовые значения памяти. В «Тесте на одном снимке» можно отдельно проверить датчики.</p><p>Круглый выход ведёт к одному блоку. Ромбы обозначают ветви. На входе с несколькими связями виден счётчик. Для отключения нажмите × на выходе или выберите входящую связь в свойствах. Esc отменяет протягивание. Ctrl+Z возвращает удалённую связь.</p><h2>Выделение и оформление</h2>
 <p>Потяните левой кнопкой по свободному месту, чтобы выделить блоки рамкой. Потяните за блок, чтобы переместить его или выделенную группу. Shift или Ctrl с щелчком меняет выделение отдельного блока, с протяжкой добавляет блоки к выделению. Щелчок по фону или Esc снимает выделение.</p>
 <p>Ctrl+A — всё, Ctrl+C / X / V — копировать, вырезать, вставить, Ctrl+D — дублировать, Delete или Backspace — удалить, Ctrl+Z / Shift+Ctrl+Z — отменить и вернуть. Ctrl+S сохраняет схему. Стрелки сдвигают выделение на 1, с Shift — на 10. На Mac используйте ⌘. При вводе текста работают обычные сочетания.</p>
 <p>Буфер блоков действует в редакторе. У копии остаются связи внутри группы. У дубликата сохраняются также внешние выходы. Если удалить последнее состояние, появится пустой стартовый блок.</p>
@@ -177,6 +279,151 @@ dialog::backdrop{background:#020b14b8}li{margin:12px 0}
 <li>Черновик и сохранённые схемы остаются в этом браузере. Для переноса используйте «Скачать» и «Загрузить». Сервер получает только действия. Закрытие редактора не останавливает запущенную в лобби программу.</li></ol>
 <form method="dialog"><button class="primary">Понятно</button></form></dialog>
 <datalist id="sensorValues"></datalist><script>
+'use strict'
+// Маленькая локальная карта. Сценарий воспроизводим при той же серии команд.
+const Practice=(()=>{
+ const grid=['###########','#....#....#','#....#.##.#','##DH##....#','#.........#','#....S....#','#.......#.#','#.........#','###########']
+ const dirs={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}
+ const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
+ const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])
+ const tile=([x,y])=>grid[y]?.[x]||'#'
+ const item=(w,p)=>w.items.find(q=>same(q,p))
+ const timer=(w,p)=>w.timers.find(q=>same(q,p))
+ const station=[5,5]
+ function start(pos=[2,4],peer=[6,5]){
+   const bot=(id,pos)=>({id,pos,score:0,name:id===1?'Я':'Bot2',item:null,cooldown:0,online:true,ai:id===2})
+   return {grid,match:'practice',me:1,tick:0,robots:[bot(1,pos),bot(2,peer)],
+     items:[[3,1,'gem'],[2,4,'key'],[4,5,'coin'],[8,3,'coin'],[2,7,'coin']],
+     timers:[],actions:{},events:[],messages:[],station_capacity:12,station_charge:[[5,5,12]],layout:'standard',rules:'5.0'}
+ }
+ function advance(w,a,reply){
+   const [b,o]=w.robots,p=b.pos,near=dist(p,o.pos)===1,op=a.op
+   const other={op:reply},charge=w.station_charge[0]
+   const step=(p,d)=>[p[0]+dirs[d][0],p[1]+dirs[d][1]]
+   const free=q=>(tile(q)==='.'||('DH'.includes(tile(q))&&timer(w,q)))&&!w.robots.some(r=>same(q,r.pos))
+   const q=Object.hasOwn(dirs,a.dir)?step(p,a.dir):null
+   w.events=[];w.actions={1:a,2:other};b.cooldown=Math.max(0,b.cooldown-1)
+   const log=(extra={})=>w.events.push({actor:1,type:op,target:a.target,...extra})
+   function scatter(n){
+     const cells=[]
+     grid.forEach((row,y)=>[...row].forEach((t,x)=>{
+       if(t==='.'&&!item(w,[x,y])&&free([x,y])&&!(x===2&&y===2))cells.push([x,y])
+     }))
+     while(n--&&cells.length)w.items.push([...cells.splice((w.tick*17+n*7)%cells.length,1)[0],'coin'])
+   }
+   let result='Нет эффекта'
+   if(op==='MOVE'&&q&&free(q)){b.pos=q;result='Шаг'}
+   if(op==='WAIT')result='Ожидание'
+   if(op==='PICKUP'&&!b.item&&item(w,p)){
+     const t=item(w,p);w.items.splice(w.items.indexOf(t),1);log({item:t[2]})
+     if(t[2]==='key'){b.item='key';result='Ключ взят'}
+     else if(t[2]==='gem'){b.score+=5;result='Кристалл +5'}
+     else{
+       b.score++;result='Монета +1'
+       if(charge[2]<12&&w.tick%4===0)charge[2]++
+       else scatter(1)
+     }
+   }
+   if((op==='DROP'||op==='THROW'&&q)&&b.item){
+     let dest=p
+     if(op==='THROW')for(let i=0;i<3;i++){
+       const next=step(dest,a.dir);if(!free(next))break
+       dest=next
+     }
+     if((op==='DROP'||dest!==p)&&tile(dest)==='.'&&!item(w,dest)){
+       w.items.push([...dest,'key']);b.item=null;log();result='Ключ на полу'
+     }
+   }
+   if(q&&!timer(w,q)){
+     const inside='DH'.includes(tile(step(p,'S')))
+     if((op==='OPEN'&&tile(q)==='D'&&(b.item||inside))||(op==='LADDER'&&tile(q)==='H'&&inside)){
+       w.timers.push([...q,14]);log();result='Проход открыт'
+     }
+   }
+   if(a.target===2&&near){
+     if(op==='STEAL'&&!b.cooldown&&!b.item&&o.item){b.item=o.item;o.item=null;b.cooldown=6;log();result='Ключ забран'}
+     if(op==='GIVE'&&b.item&&!o.item){o.item=b.item;b.item=null;log();result='Ключ передан'}
+     if(op==='BOOST'&&reply==='CLIMB'&&a.dir==='N'&&tile(q)==='H'&&!timer(w,q)&&free(step(q,'N'))){
+       o.pos=step(q,'N');other.target=1;log();result='Подсадка'
+     }
+     const h=step(o.pos,'N')
+     if(op==='CLIMB'&&reply==='BOOST'&&tile(h)==='H'&&!timer(w,h)&&free(step(h,'N'))){
+       b.pos=step(h,'N');Object.assign(other,{target:1,dir:'N'});log({actor:2,target:1,type:'BOOST'});result='В зале'
+     }
+   }
+   if(op==='SIGNAL'&&a.target===2&&dist(p,o.pos)<=10)result='Сигнал отправлен'
+   const deal=x=>x==='SHARE'||x==='TAKE'
+   if(charge[2]===12&&deal(op)&&deal(reply)&&dist(p,station)===1&&dist(o.pos,station)===1){
+     const points=op===reply?(op==='SHARE'?[6,6]:[0,0]):op==='TAKE'?[10,2]:[2,10]
+     b.score+=points[0];o.score+=points[1];charge[2]=0;scatter(12)
+     log({type:'PAIR',station,target:2,actions:[op,reply],points});result='Сделка +'+points[0]
+   }
+   w.timers=w.timers.filter(t=>!same(t,station)&&(--t[2]>0||w.robots.some(r=>same(t,r.pos)))).map(([x,y,n])=>[x,y,Math.max(1,n)])
+   if(charge[2]<12)w.timers.push([...station,12-charge[2]])
+   w.tick++;return result
+ }
+ function mount(root,decide,reset){
+   root.innerHTML=`<div class="line"><strong>Полигон</strong><span class="space"></span><small>Локальный тест</small></div>
+   <p>Выберите робота и нажмите на клетку пола. Это начнёт новый тест.</p>
+   <div class="line"><select aria-label="Кого поставить" class="who"><option>1 · Мой</option><option>2 · Партнёр</option></select>
+   <select aria-label="Ответ партнёра" class="reply"><option>SHARE</option><option>TAKE</option><option>WAIT</option><option>BOOST</option><option>CLIMB</option></select></div>
+   <div class="miniMap"></div><small>● +1　◆ +5　⚿ ключ　S банк 12<br>D дверь　H уступ　Цифры — роботы</small>
+   <div class="line"><button class="play primary">Запуск</button><button class="once">Шаг</button><button class="restart">Сброс</button>
+   <select class="pace" aria-label="Интервал"><option value="800">0,8 с</option><option value="250">0,25 с</option><option value="1500">1,5 с</option></select></div>
+   <p class="summary"></p><pre class="watch"></pre><div class="history"></div>`
+   const find=k=>root.querySelector('.'+k)
+   let spawn=[[2,4],[6,5]],w,interval,playing=false,busy=false,epoch=0
+   function pause(){clearTimeout(interval);playing=false;find('play').textContent='Запуск'}
+   function restart(){
+     epoch++;pause();find('once').disabled=busy;w=start(...spawn);find('history').replaceChildren()
+     find('watch').textContent=reset()||'';paint()
+   }
+   function paint(){
+     const map=find('miniMap');map.replaceChildren()
+     grid.forEach((row,y)=>[...row].forEach((t,x)=>{
+       const q=[x,y],r=w.robots.find(r=>same(r.pos,q)),v=item(w,q)?.[2]
+       const cell=document.createElement('button')
+       cell.className=r?'bot'+r.id:v||({'#':'wall',S:'bank'}[t]||'')
+       cell.textContent=r?.id||({key:'⚿',coin:'●',gem:'◆'}[v])||(t==='.'||t==='#'?'':timer(w,q)&&t!=='S'?'↕':t)
+       cell.disabled=t!=='.';cell.title='('+x+', '+y+') '+(v||t)
+       cell.onclick=()=>{
+         const i=find('who').selectedIndex
+         if(same(q,spawn[1-i]))return
+         spawn[i]=q;restart()
+       }
+       map.append(cell)
+     }))
+     const [b,o]=w.robots
+     find('summary').textContent='Такт '+w.tick+' · ('+b.pos.join(', ')+') · Счёт '+b.score+' / '+o.score+' · S '+w.station_charge[0][2]+'/12 · '+(b.item?'⚿ в руке':'Руки свободны')
+   }
+   async function once(){
+     if(busy)return
+     busy=true;find('once').disabled=true
+     const at=epoch,reply=find('reply').value
+     try{
+       const out=await decide(structuredClone(w))
+       if(at!==epoch)return
+       const a=out.action,result=advance(w,a,reply)
+       const row=document.createElement('div')
+       row.textContent=[w.tick+' ·',a.op,a.dir,a.target&&'→ '+a.target,a.text,'·',result].filter(Boolean).join(' ')
+       const list=find('history');list.prepend(row)
+       if(list.children.length>200)list.lastChild.remove()
+       find('watch').textContent=out.detail||'';paint()
+     }catch(e){if(at===epoch){pause();find('watch').textContent=e.message}}
+     finally{busy=false;find('once').disabled=playing}
+     if(playing&&at===epoch)interval=setTimeout(once,+find('pace').value)
+   }
+   find('restart').onclick=restart;find('once').onclick=once
+   find('play').onclick=()=>{
+     if(playing){pause();find('once').disabled=busy}
+     else if(!busy){playing=true;find('play').textContent='Пауза';once()}
+   }
+   restart();return restart
+ }
+ return {start,advance,mount}
+})()
+
+</script><script>
 /* Shared, deterministic interpreter. No dynamic code or network access. */
 'use strict'
 const Blocks = (()=>{
@@ -201,6 +448,12 @@ const Blocks = (()=>{
  const exits=n=>n.kind==='loop'?['body','next']:n.kind==='end'?[]:n.kind==='test'?['yes','no']:n.kind==='act'?['then']:['next']
  function validate(p,ready=true){
    valid(p&&p.format==='kontur/1'&&name(p.name)&&Array.isArray(p.nodes)&&p.nodes.length<=200,limits)
+   if(p.memory!==undefined){
+     valid(p.memory&&typeof p.memory==='object'&&!Array.isArray(p.memory),'Проверьте память')
+     for(const [r,m] of Object.entries(p.memory))
+       valid(regs.includes(r)&&m&&typeof m.name==='string'&&m.name.length<=24&&
+         (typeof m.initial==='string'&&m.initial.length<=64||Number.isFinite(m.initial)),'Проверьте регистр '+r)
+   }
    const art=p.visuals??[]
    valid(Array.isArray(art)&&art.length<=100,'Максимум 100 элементов оформления')
    const used=new Set()
@@ -314,7 +567,7 @@ const Blocks = (()=>{
    for(const r of w.robots)s['score'+r.id]=r.score
    return s
  }
- function initial(p){return {state:p.start,mem:Object.fromEntries(regs.map(r=>[r,0]))}}
+ function initial(p){return {state:p.start,mem:Object.fromEntries(regs.map(r=>[r,p.memory?.[r]?.initial??0]))}}
  function decide(p,w,prev=initial(p),by=validate(p)){
    const s=read(w),mem={...prev.mem},trace=[]
    const get=k=>k.startsWith('scoreAt')?(s['score'+mem[k.slice(7)]]??-1):own(mem,k)?mem[k]:s[k]
@@ -372,7 +625,7 @@ const Blocks = (()=>{
    valid(text.length<=250000,'Файл слишком большой')
    const p=JSON.parse(text)
    validate(p,false)
-   return {format:p.format,name:p.name,start:p.start,nodes:p.nodes,visuals:p.visuals||[]}
+   return {format:p.format,name:p.name,start:p.start,nodes:p.nodes,...(p.memory?{memory:p.memory}:{}),visuals:p.visuals||[]}
  }
  return {ops,dirs,directed,targeted,regs,sensors,comparisons,exits,validate,decide,initial,sample,parse}
 })()
@@ -641,7 +894,7 @@ function shortcuts(e){
   const mod=e.ctrlKey||e.metaKey
   const key=e.code||e.key
   const action=mod?({
-    KeyA:()=>applySelection(all().map(n=>n.id)),KeyC:copyGroup,KeyX:cut,KeyV:paste,KeyD:duplicate,
+    Equal:()=>zoom(scale*1.2),Minus:()=>zoom(scale/1.2),Digit0:()=>zoom(1),KeyA:()=>applySelection(all().map(n=>n.id)),KeyC:copyGroup,KeyX:cut,KeyV:paste,KeyD:duplicate,
     KeyS:save,KeyZ:()=>e.shiftKey?restore(future,prev):restore(prev,future),KeyY:()=>restore(future,prev)
   })[key]:({Backspace:erase,Delete:erase})[key]
   if(action){
@@ -660,7 +913,38 @@ function persist(){safe(()=>localStorage.setItem(draft,JSON.stringify(p)))}
 function remember(){
   prev.push(JSON.stringify(p));if(prev.length>60)prev.shift();future=[]
 }
-function reset(){runtime=null;step=0;lit=[];$('trace').textContent=''}
+let resetPractice=null,simulation=null
+const sensorName=k=>p.memory?.[k]?.name?k+' · '+p.memory[k].name:B.sensors[k]
+const readable=v=>v.startsWith('$')&&sensorName(v.slice(1))?sensorName(v.slice(1)):v
+const sources=()=>Object.keys(B.sensors).map(k=>[k,sensorName(k)])
+const directions=[['N','↑ Север · north'],['E','→ Восток · east'],['S','↓ Юг · south'],['W','← Запад · west']]
+function memoryRows(state=B.initial(p),before){
+  const rows=$('memoryRows');rows.replaceChildren()
+  for(const r of B.regs){
+    const row=make('div'),name=make('input'),initial=make('input'),m=p.memory?.[r]
+    name.maxLength=24;initial.maxLength=64
+    name.placeholder='Название';name.value=m?.name||'';initial.value=m?.initial??0
+    name.setAttribute('aria-label',r+' имя');initial.setAttribute('aria-label',r+' старт')
+    name.onchange=initial.onchange=()=>change(()=>{
+      const v=initial.value.trim()
+      p.memory??={}
+      p.memory[r]={name:name.value.trim(),initial:/^-?\d+(?:[.,]\d+)?$/.test(v)?Number(v.replace(',','.')):v}
+    })
+    const v=state.mem[r],old=before?.mem[r]
+    row.append(make('b',r),name,initial,make('output',before&&old!==v?old+' → '+v:'= '+v))
+    rows.append(row)
+  }
+}
+function constants(k=''){
+  if(k.startsWith('item'))return [['coin','Монета · ITEMS.COIN'],['gem','Кристалл · ITEMS.GEM'],['key','Ключ · ITEMS.KEY'],['none','Нет предмета']]
+  if(k.startsWith('tile'))return [['.','Пол · TILES.FLOOR'],['#','Стена · TILES.WALL'],['D','Дверь · TILES.DOOR'],['H','Уступ · TILES.LEDGE'],['S','Станция · TILES.STATION']]
+  if(k==='eachDir')return [...directions,['none','Без направления']]
+  if(k==='event')return [...'OPEN LADDER GIVE STEAL BOOST THROW PICKUP DROP PAIR GROUP'.split(' ').map(v=>[v,'EVENTS.'+v]),['none','Нет события']]
+  if(k==='choice'||k==='eachOp')return [...(k==='choice'?['SHARE','TAKE']:Object.keys(B.ops)).map(v=>[v,B.ops[v]+' · ACTIONS.'+v]),['none','Нет решения']]
+  if(k.startsWith('free')||['hasKey','held','eachSelf','eachMissed','eachHeld'].includes(k))return [['1','Да · 1'],['0','Нет · 0']]
+  return []
+}
+function reset(){resetPractice?.();runtime=null;step=0;lit=[];$('trace').textContent=''}
 function change(fn){
   remember();fn();wire=null;reset();render()
   safe(()=>{localStorage.setItem(draft,JSON.stringify(p));say('Черновик · локально')})
@@ -710,19 +994,24 @@ function describe(n){
   if(n.kind==='loop')return n.scope==='all'?'Все роботы':'Кроме меня'
   if(n.kind==='end')return 'К следующему роботу'
   if(n.kind==='state')return n.label
-  if(n.kind==='test')return B.sensors[n.sensor]+' '+n.cmp+' '+n.value
-  if(n.kind==='set')return n.reg+' '+n.mode+' '+n.value
-  return B.ops[n.op]+(B.directed.includes(n.op)?' · '+n.dir:'')+(B.targeted.includes(n.op)?' → '+(B.sensors[n.target]||'№'+n.target):'')
+  if(n.kind==='test')return sensorName(n.sensor)+' '+n.cmp+' '+(constants(n.sensor).find(([v])=>v===n.value)?.[1]?.split(' · ')[0]||readable(n.value))
+  if(n.kind==='set')return sensorName(n.reg)+' '+n.mode+' '+readable(n.value)
+  return B.ops[n.op]+(B.directed.includes(n.op)?' · '+n.dir:'')+(B.targeted.includes(n.op)?' → '+(sensorName(n.target)||'№'+n.target):'')
 }
 function outlet(n,k){return n.kind==='loop'&&k==='next'?'После обхода':outs[k]}
 function compatible(port,n){return port==='then'?n.kind==='state':n.kind!=='state'}
 function connect(id){
   const n=get(wire.id)
-  if(!compatible(wire.key,get(id)))return say(wire.key==='then'?'Выберите состояние':'Выберите условие, память или действие',true)
+  if(!n||id===n.id||!get(id)||isArt(get(id))||!compatible(wire.key,get(id))){
+    wire=null;nodes();return say('Несовместимый вход. Связь сохранена без изменений.',true)
+  }
   change(()=>{n[wire.key]=id})
 }
 function ports(n,k){
   return p.nodes.filter(t=>compatible(k,t)&&n!==t).map(t=>[t.id,'№'+t.id+' · '+describe(t).slice(0,40)])
+}
+function incoming(id){
+  return p.nodes.flatMap(n=>B.exits(n).filter(k=>n[k]===id).map(k=>[n,k]))
 }
 function inspect(){
   const n=selected(),box=$('fields')
@@ -739,7 +1028,7 @@ function inspect(){
     const tag=make('label',label),input=document.createElement(list?'select':'input')
     if(list)for(const e of list)input.append(Array.isArray(e)?option(...e):option(e,e))
     else input.maxLength=limit
-    if(key==='value')input.setAttribute('list','sensorValues')
+    if(key==='value'&&!list)input.setAttribute('list','sensorValues')
     input.value=n[key]
     input.onchange=()=>{
       const v=input.value
@@ -748,9 +1037,40 @@ function inspect(){
       }
       const num=B.exits(n).includes(key)
       // Keep input focus changes predictable while the inspector is rebuilt.
-      change(()=>{n[key]=num?Number(v):v})
+      change(()=>{
+        n[key]=num?Number(v):v
+        if(key==='op'&&['BOOST','LADDER'].includes(v))n.dir=v==='BOOST'?'N':'S'
+        if(key==='sensor'&&!n.value.startsWith('$')){
+          const choices=constants(v)
+          if(choices.length&&!choices.some(([code])=>code===n.value))n.value=choices[0][0]
+        }
+      })
     }
     tag.append(input);box.append(tag)
+  }
+  function operand(){
+    const choices=constants(n.sensor)
+    const source=make('select'),label=make('label','Источник значения'),slot=make('div')
+    const ref=n.value.startsWith('$')&&Object.hasOwn(B.sensors,n.value.slice(1))
+    if(choices.length)source.append(option('choice','Из списка'))
+    source.append(option('literal','Число или текст'),option('sensor','Датчик'),option('reg','Из памяти'))
+    source.value=ref?(B.regs.includes(n.value.slice(1))?'reg':'sensor'):choices.some(([v])=>v===n.value)?'choice':'literal'
+    label.append(source);box.append(label,slot)
+    function paint(){
+      const mode=source.value,plain=mode==='literal'
+      const input=make(plain?'input':'select')
+      input.setAttribute('aria-label','Значение')
+      if(plain){input.maxLength=64;input.value=ref?'':n.value;input.placeholder='Например 12'}
+      else{
+        const values=mode==='choice'?choices:sources().filter(([k])=>B.regs.includes(k)===(mode==='reg')).map(([k,v])=>['$'+k,v])
+        input.append(option('','Выберите значение…'))
+        for(const [k,v] of values)input.append(option(k,v))
+        input.value=values.some(([k])=>k===n.value)?n.value:''
+      }
+      input.onchange=()=>{if(plain||input.value)change(()=>n.value=input.value)}
+      slot.replaceChildren(input)
+    }
+    source.onchange=paint;paint()
   }
   if(n.kind==='loop'){
     field('Кого проверяем','scope',[['all','Все роботы'],['others','Все, кроме меня']])
@@ -764,26 +1084,34 @@ function inspect(){
     }else box.append(make('p','Начальное состояние'))
   }
   if(n.kind==='test'){
-    field('Датчик или память','sensor',Object.entries(B.sensors))
+    field('Датчик или память','sensor',sources())
     field('Сравнение','cmp',B.comparisons)
-    field('Значение или $датчик','value')
-    if(n.sensor.startsWith('item'))box.append(make('small','coin · gem · key · none'))
+    operand()
+    if(n.sensor.startsWith('item'))box.append(make('small','Для станции или двери выберите датчик «Тип клетки».'))
     if(n.sensor.startsWith('tile'))box.append(make('small','Пол . · стена # · дверь D · уступ H · непроходимая станция S'))
     if(n.sensor==='choice')box.append(make('small','SHARE · TAKE · none'))
   }
   if(n.kind==='set'){
-    field('Регистр','reg',B.regs)
+    field('Регистр','reg',B.regs.map(k=>[k,sensorName(k)]))
     field('Операция','mode',[['=','Записать'],['+','Прибавить'],['-','Вычесть']])
-    field('Значение или $датчик','value')
+    operand()
   }
   if(n.kind==='act'){
-    field('Команда','op',Object.entries(B.ops).map(([k,v])=>[k,v+' · '+k]))
-    if(B.directed.includes(n.op))field('Направление','dir',[['N','↑ Север'],['E','→ Восток'],['S','↓ Юг'],['W','← Запад']])
+    field('Команда','op',Object.entries(B.ops).map(([k,v])=>[k,v+' · ACTIONS.'+k]))
+    if(B.directed.includes(n.op)){
+      const permitted=n.op==='BOOST'?'N':n.op==='LADDER'?'S':null
+      field('Направление','dir',directions.filter(([d])=>!permitted||d===permitted||d===n.dir))
+      if(permitted)box.append(make('small',permitted==='N'?'Подсадка через уступ на север':'Спуск лестницы из зала на юг'))
+    }
     if(['SHARE','TAKE'].includes(n.op))box.append(make('small','Сделка с роботами у той же станции в этом такте. Адресат не нужен.'))
     if(B.targeted.includes(n.op))field('Адресат','target',[
-      ...['near','partner','sender','other',...B.regs].map(k=>[k,B.sensors[k]]),
+      ...['near','partner','sender','other',...B.regs].map(k=>[k,sensorName(k)]),
       ...Array.from({length:40},(_,i)=>[String(i+1),'№'+(i+1)])])
     if(n.op==='SIGNAL')field('Публичное сообщение','text')
+  }
+  for(const [src,k] of incoming(n.id)){
+    const cut=make('button','× Вход от №'+src.id+' · '+outlet(src,k))
+    cut.onclick=()=>change(()=>src[k]=0);box.append(cut)
   }
   for(const k of B.exits(n))field(outlet(n,k),k,[[0,'Не подключено'],...ports(n,k)])
 
@@ -802,7 +1130,7 @@ function edges(pointer){
   for(const n of p.nodes)for(const key of B.exits(n)){
     const port=$('p'+n.id+key),dest=get(n[key])
     const x=n.x+215,y=n.y+port.offsetTop+13
-    if(wire?.id===n.id&&wire.key===key&&pointer)line(x,y,...pointer,'#fff')
+    if(wire?.id===n.id&&wire.key===key&&pointer)line(x,y,...pointer,'#10a7cf')
     else if(dest)line(x,y,dest.x,dest.y+21,key==='no'?'#ff957c':key==='then'?'#7197ae':'#77dcbf',key==='then')
   }
 }
@@ -814,15 +1142,34 @@ function nodes(){
     box.id='n'+n.id;box.dataset.kind=n.kind;box.dataset.id=n.id
     box.style.left=n.x+'px';box.style.top=n.y+'px'
     const handle=make('h3',(p.start===n.id?'▶ ':'')+'№'+n.id+'  '+types[n.kind])
+    const count=incoming(n.id).length
+    const pin=make('span',count>1?String(count):'','inlet '+(count>1?'multi':count?'single':'none'))
+    pin.title='Входящих связей · '+count
+    handle.append(pin)
     box.append(handle,make('div',describe(n),'body'))
     box.onpointerdown=e=>beginNode(e,n)
     for(const k of B.exits(n)){
       const port=make('button',outlet(n,k)+(n[k]?' · №'+n[k]:' ○'),'port'+(n[k]?'':' empty')+(wire?.id===n.id&&wire.key===k?' pending':''))
       port.id='p'+n.id+k
+      if(B.exits(n).length>1)port.className+=' branch '+k
+      if(n[k]){
+        const cut=make('span','×','unlink');cut.title='Отсоединить выход'
+        cut.onpointerdown=e=>{
+          if(e.button!==0)return
+          e.stopPropagation();e.preventDefault();change(()=>n[k]=0)
+        }
+        port.append(cut)
+      }
       port.onpointerdown=e=>{
         if(e.button!==0||drag||pan||marquee)return
         e.preventDefault();e.stopPropagation();view.focus({preventScroll:true})
-        wire={id:n.id,key:k};nodes();say('Выберите блок назначения · Esc для отмены')
+        if(e.altKey||wire?.id===n.id&&wire.key===k){
+          if(n[k])change(()=>n[k]=0)
+          else{wire=null;nodes()}
+          return
+        }
+        view.setPointerCapture(e.pointerId)
+        wire={id:n.id,key:k,x:e.clientX,y:e.clientY,pointer:e.pointerId};nodes();say('Выберите блок назначения · Esc для отмены')
       }
       box.append(port)
     }
@@ -832,7 +1179,7 @@ function nodes(){
 }
 function render(){
   $('title').value=p.name;$('undo').disabled=!prev.length;$('redo').disabled=!future.length
-  nodes();inspect();camera()
+  memoryRows();nodes();inspect();camera()
 }
 let cx=0,cy=0,pan=null,autoFrame=0
 function size(n){
@@ -842,12 +1189,14 @@ function size(n){
 }
 function bounds(){return rectOf(all())}
 function clampAxis(center,min,max,px){
-  const pad=Math.min(220,px*.32)
+  const pad=Math.min(440,px*.64)
   const half=Math.max(0,(max-min-px/scale)/2)+pad/scale
   const mid=(min+max)/2
   return Math.min(mid+half,Math.max(mid-half,center))
 }
 function camera(){
+  $('zoomValue').textContent=(scale<.01?'<1':Math.round(scale*100))+'%'
+  $('zoomRange').value=Math.round(scale*100)
   if(!drag?.started){
     const {l,r,t,b}=bounds()
     cx=clampAxis(cx,l,r,view.clientWidth)
@@ -866,7 +1215,7 @@ function fit(){
   camera()
 }
 function zoom(v,dx=0,dy=0){
-  const s=Math.max(.0000001,Math.min(2,v))
+  const s=Math.max(.0000001,Math.min(3,v))
   cx+=dx*(1/scale-1/s);cy+=dy*(1/scale-1/s)
   scale=s;camera()
 }
@@ -939,8 +1288,18 @@ function glide(){
   autoFrame=0
   if(!drag?.started)return
   const r=view.getBoundingClientRect()
-  const speed=(v,a,b)=>Math.max(-12,Math.min(12,(v<a+32?v-a-32:v>b-32?v-b+32:0)*.35))
-  const dx=speed(drag.px,r.left,r.right),dy=speed(drag.py,r.top,r.bottom)
+  // Start extending the workspace once the block enters half the margin.
+  const speed=(pointer,offset,length,a,b)=>{
+    // Use the card edges. Oversized regions follow the grab point.
+    const width=length*scale
+    const margin=Math.min(440,(b-a)*.64)/2
+    const large=width+margin*2>=b-a||drag.resize
+    const lo=large?pointer:pointer-offset*scale,hi=large?pointer:lo+width
+    return Math.max(-12,Math.min(12,(lo<a+margin?lo-a-margin:hi>b-margin?hi-b+margin:0)*.12))
+  }
+  const [w,h]=size(drag.n)
+  const dx=speed(drag.px,drag.offset[0],w,r.left,r.right)
+  const dy=speed(drag.py,drag.offset[1],h,r.top,r.bottom)
   if(!dx&&!dy)return
   cx+=dx/scale;cy+=dy/scale
   moveBlock()
@@ -982,8 +1341,12 @@ document.addEventListener('pointerup',e=>{
   const navigating=pan||drag||marquee
   release()
   if(navigating||e.button!==0)return
+  if(!wire||wire.pointer!==e.pointerId)return
   const box=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node')
-  if(wire&&box&&Number(box.dataset.id)!==wire.id)connect(+box.dataset.id)
+  if(box&&+box.dataset.id!==wire.id)return connect(+box.dataset.id)
+  if(Math.hypot(e.clientX-wire.x,e.clientY-wire.y)>5){
+    wire=null;nodes();say('Соединение отменено')
+  }else wire.pointer=null
 })
 document.addEventListener('pointercancel',()=>{release();wire=null;nodes()})
 if(typeof window!=='undefined')window.addEventListener('blur',release)
@@ -996,6 +1359,8 @@ $('cut').onclick=cut
 $('paste').onclick=paste
 $('title').onchange=e=>{const title=e.target.value.trim();if(title)change(()=>p.name=title);else e.target.value=p.name}
 $('undo').onclick=()=>restore(prev,future);$('redo').onclick=()=>restore(future,prev)
+$('zoomValue').onclick=()=>zoom(1)
+$('zoomRange').oninput=e=>zoom(+e.target.value/100)
 $('fit').onclick=fit;$('more').onclick=()=>zoom(scale*1.2);$('less').onclick=()=>zoom(scale/1.2)
 for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>add(b.dataset.add)
 $('duplicate').onclick=duplicate
@@ -1011,7 +1376,25 @@ $('file').onchange=async e=>{
   catch(err){say(err.message,true)}finally{e.target.value=''}
 }
 $('check').onclick=()=>safe(()=>{B.validate(p);say('Все пути заканчиваются действием. Схема готова.')})
-$('reset').onclick=()=>{reset();nodes()}
+$('reset').onclick=()=>{reset();memoryRows();nodes()}
+$('practiceBtn').onclick=()=>{
+  const root=$('practice')
+  root.hidden=!root.hidden
+  $('practiceBtn').textContent=root.hidden?'▶ Полигон':'× Закрыть полигон'
+  if(root.hidden){reset();memoryRows();nodes();return}
+  if(!resetPractice)resetPractice=Practice.mount(root,w=>{
+    const old=simulation,out=B.decide(p,w,old)
+    simulation=out.next;lit=out.trace
+    for(const n of p.nodes)$('n'+n.id).classList.toggle('lit',lit.includes(n.id))
+    if(!$('memoryRows').contains(document.activeElement))memoryRows(simulation,old)
+    const changes=B.regs.filter(k=>old.mem[k]!==simulation.mem[k]).map(k=>sensorName(k)+' · '+old.mem[k]+' → '+simulation.mem[k])
+    return {action:out.action,detail:[get(old.state).label+' → '+get(simulation.state).label,'Блоки '+lit.slice(0,40).join(' → '),...changes].join('\n')}
+  },()=>{
+    simulation=B.initial(p);lit=[];memoryRows(simulation);nodes()
+    return 'Старт · '+get(p.start).label
+  })
+  root.scrollIntoView({block:'nearest'})
+}
 $('help').onclick=()=>$('guide').showModal()
 $('step').onclick=()=>safe(()=>{
   const t=$('under').value,e=$('east').value
@@ -1021,7 +1404,7 @@ $('step').onclick=()=>safe(()=>{
   const w={me:1,tick:step,actions:$('lastOp').value?{2:{op:$('lastOp').value}}:{},grid:['######','#....#','#..'+(station?'S':e==='robot'?'.':e)+'.#','#....#','######'],robots,
     items:t?[[2,2,t]]:[],station_charge:station?[[3,2,12]]:[],timers:[],events:[],messages:[]}
   const out=B.decide(p,w,runtime||B.initial(p))
-  runtime=out.next;lit=out.trace;nodes();say('Шаг выполнен локально')
+  memoryRows(out.next,runtime||B.initial(p));runtime=out.next;lit=out.trace;nodes();say('Шаг выполнен локально')
   $('trace').textContent='Такт '+step+++' · '+lit.join(' → ')+'\n'+JSON.stringify(out.action)+'\nЗатем '+get(runtime.state).label+'\n'+JSON.stringify(runtime.mem)
 })
 safe(()=>{const t=localStorage.getItem(draft);if(t){p=B.parse(t);choose([p.start])}})
@@ -1030,5 +1413,24 @@ for(const [k,v] of Object.entries(B.ops))$('lastOp').append(option(k,k+' · '+v)
 render();fileList();fit()
 if(!$('status').textContent)say('ЛКМ на фоне — выделение, на блоке — перемещение. ПКМ или зажатое колесо — сдвиг поля.')
 
+
+</script><script>
+'use strict'
+;(()=>{
+ const key='kontur:theme',button=document.getElementById('theme')
+ function paint(light){
+   document.documentElement.dataset.theme=light?'light':'dark'
+   button.textContent=light?'☾ Тёмная':'☀ Светлая'
+   button.title='Переключить тему'
+ }
+ let light=false
+ try{light=localStorage.getItem(key)==='light'}catch{}
+ paint(light)
+ button.onclick=()=>{
+   paint(document.documentElement.dataset.theme!=='light')
+   try{localStorage.setItem(key,document.documentElement.dataset.theme)}catch{}
+ }
+ window.addEventListener('storage',e=>{if(e.key===key)paint(e.newValue==='light')})
+})()
 
 </script></body></html>

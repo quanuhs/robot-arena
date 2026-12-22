@@ -57,13 +57,13 @@ python bot.py
 
 ## Что менять
 
-Откройте [bot.py](bot.py). В функции `decide` наберите `robot.` и выберите команду из подсказок IDE. Для направлений наберите `robot.move.`. Оставьте аннотацию `robot: State`, чтобы редактор понимал тип переменной. В настройках IDE выберите интерпретатор из папки `.venv`.
+Откройте [bot.py](bot.py). В функции `decide` наберите `robot.` и выберите команду из подсказок IDE. Для предметов и объектов карты наберите `robot.ITEMS.`, для событий — `robot.EVENTS.`. Для направлений наберите `robot.move.`. Оставьте аннотацию `robot: State`, чтобы редактор понимал тип переменной. В настройках IDE выберите интерпретатор из папки `.venv`.
 
 ```python
 from robot_arena import Decision, State
 
 def decide(robot: State) -> Decision:
-    if robot.can_pickup:
+    if robot.can_pickup and robot.item_here in (robot.ITEMS.COIN, robot.ITEMS.GEM):
         return robot.pickup
     if robot.partners():
         return robot.share

@@ -8,8 +8,8 @@ TOKEN = ""       # Личный токен игрока без слова Bearer
 
 
 def decide(robot: State) -> Decision:
-    # Наберите robot. или robot.move. для подсказок в IDE.
-    if robot.can_pickup:
+    # Наберите robot., robot.ITEMS. или robot.move. для подсказок в IDE.
+    if robot.can_pickup and robot.item_here in (robot.ITEMS.COIN, robot.ITEMS.GEM, robot.ITEMS.KEY):
         return robot.pickup
     if robot.partners():
         return robot.share

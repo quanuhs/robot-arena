@@ -8,9 +8,9 @@ TOKEN = ""       # Личный токен игрока без слова Bearer
 
 def decide(robot: State) -> Decision:
     # Наберите robot. или robot.move. для подсказок в IDE.
-    if robot.can_pickup and robot.item_here in ("coin", "gem"):
+    if robot.can_pickup and robot.item_here in (robot.ITEMS.COIN, robot.ITEMS.GEM):
         return robot.pickup
-    direction = robot.direction_to_nearest("coin", "gem")
+    direction = robot.direction_to_nearest(robot.ITEMS.COIN, robot.ITEMS.GEM)
     if direction is not None:
         return robot.move(direction)
     return robot.wait

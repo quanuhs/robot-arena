@@ -2,6 +2,46 @@
 
 В [bot.py](../bot.py) оставьте сигнатуру `def decide(robot: State) -> Decision:`. На каждом такте функция получает свежий снимок. Верните одну команду. Выполняется только та команда, которую вы вернули.
 
+## Имена для автодополнения
+
+Наберите `robot.ITEMS.` и выберите объект. Имена доступны через аргумент `robot: State` в функции `decide`. Для сравнения используйте `==`.
+
+| Группа | Доступные имена |
+| --- | --- |
+| `robot.ITEMS` | COIN, GEM, KEY, STATION, DOOR, LEDGE, WALL, FLOOR, ROBOT |
+| `robot.TILES` | FLOOR, WALL, STATION, DOOR, LEDGE |
+| `robot.DIRECTIONS` | NORTH, EAST, SOUTH, WEST |
+| `robot.ACTIONS` | WAIT, MOVE, PICKUP, DROP, THROW, GIVE, STEAL, OPEN, BOOST, CLIMB, LADDER, SHARE, TAKE, SIGNAL |
+| `robot.EVENTS` | OPEN, LADDER, GIVE, STEAL, BOOST, THROW, PICKUP, DROP, PAIR, GROUP |
+| `robot.PHASES` | LOBBY, RUNNING, PAUSED, FINISHED |
+| `robot.LAYOUTS` | STANDARD, MAZE |
+
+```python
+from robot_arena import State, Decision
+
+def decide(robot: State) -> Decision:
+    if robot.can_pickup and robot.item_here in (robot.ITEMS.COIN, robot.ITEMS.GEM):
+        return robot.pickup
+    if robot.look(robot.move.up) == robot.ITEMS.DOOR and robot.holding_key:
+        return robot.open(robot.move.up)
+    direction = robot.direction_to_nearest(robot.ITEMS.KEY, robot.ITEMS.COIN)
+    if direction is not None:
+        return robot.move(direction)
+    return robot.wait
+```
+
+Команда `return robot.share` отправляет решение. Константа `robot.ACTIONS.SHARE` нужна для проверки уже принятого решения.
+
+```python
+previous = robot.actions.get(robot.leader.id)
+if previous and previous.op == robot.ACTIONS.SHARE:
+    print(robot.leader.name, robot.leader.score)
+
+for event in robot.events:
+    if event.type in (robot.EVENTS.PAIR, robot.EVENTS.GROUP):
+        print(event.station, event.points_for(robot.id))
+```
+
 ## Все 14 действий
 
 | Строка в decide | Что запросит робот |
@@ -29,15 +69,24 @@
 | --- | --- |
 | `robot.id`, `robot.pos`, `robot.score`, `robot.tick` | Номер, координаты, очки, такт |
 | `robot.can_pickup` | Под роботом есть предмет и захват пуст |
-| `robot.item_here` | Строка coin, gem, key или значение None |
+| `robot.item_here` | Предмет на полу под роботом. Значения из robot.ITEMS или None |
 | `robot.holding_key` | Робот несёт ключ |
 | `robot.can_move(robot.move.up)` | Сверху можно пройти и клетка свободна на начало такта |
 | `robot.free_directions` | Список доступных направлений |
-| `robot.direction_to_nearest("coin", "gem")` | Первый шаг по кратчайшему доступному пути или None, если предмет уже под роботом либо пути нет |
+| `robot.direction_to_nearest(robot.ITEMS.COIN, robot.ITEMS.GEM)` | Первый шаг по кратчайшему доступному пути или None, если предмет уже под роботом либо пути нет |
+| `robot.direction_to_nearest(robot.ITEMS.STATION)` | Первый шаг до подхода к станции. Если вы рядом или пути нет, возвращается None. Готовность станции проверяйте отдельно |
+| `robot.item_at(robot.pos)` | Предмет или объект карты. Для пустого пола None |
+| `robot.tile(robot.pos)` | Тип клетки из robot.TILES без учёта предметов и роботов |
+| `robot.look(robot.move.left)` | Слева виден робот, предмет или объект из robot.ITEMS. Для пустого пола None |
+| `robot.player_at(robot.pos)` | Участник на клетке или None |
+| `robot.status`, `robot.layout` | Текущая фаза и тип карты |
 | `robot.station_ready`, `robot.station_charge` | Готовность и заряд соседней станции. Вдали от станции заряд равен None |
 | `robot.partners()` | Номера других роботов у той же готовой станции |
-| `robot.players` | Все роботы, включая своего. У каждого есть id, name, pos, score, holding_key, distance |
-| `robot.actions`, `robot.events`, `robot.messages` | Предыдущие решения, события и входящие сообщения |
+| `robot.players` | Все роботы, включая своего. У каждого есть id, name, pos, score, holding_key, distance, last_action, cooldown, is_bot, online |
+| `robot.robots[2].score`, `robot.leader.id` | Очки робота №2 и номер лидера |
+| `robot.actions.get(2)` | Предыдущее решение №2 или None. Доступны op, direction, target, missed, text |
+| `robot.events` | События с полями type, actor, target, item, station, participants, actions, points |
+| `robot.messages` | Входящие сообщения с полями sender и text |
 
 Пример обхода соседей с подсказками IDE. Расстояние считается по горизонтали и вертикали без учёта стен.
 

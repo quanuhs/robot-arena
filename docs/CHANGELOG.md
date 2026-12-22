@@ -1,3 +1,9 @@
+# Python-клиент 4.7
+
+- [Имена для автодополнения](PYTHON.md) охватывают объекты, клетки, команды, события, направления, фазы матча и типы карты.
+- Поиск пути умеет подводить робота к соседней клетке станции, двери или уступа.
+- Поля решений, участников, сообщений и событий доступны через точку. Формат обмена с сервером сохранён.
+
 # Python-клиент 4.6
 
 - [Команды и датчики](PYTHON.md) доступны через `robot.`. Направления доступны через `robot.move.`.
@@ -31,8 +37,8 @@
 
 ```python
 leader = world.leader
-previous = world.actions.get(leader["id"], {})
-print(leader["pos"], leader["score"], previous.get("op"))
+previous = world.actions.get(leader.id)
+print(leader.pos, leader.score, previous.op if previous else None)
 ```
 
 - В редакторе используйте «Обход роботов», блок «Дальше» и датчики очков. Подробности в [руководстве](BLOCKS.md).

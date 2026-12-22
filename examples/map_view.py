@@ -1,5 +1,6 @@
 """Read-only local map. Uses the REST API, never sends actions."""
 import tkinter as tk
+from robot_arena import Board, Item, Tile
 import os, getpass, json, threading
 from urllib.request import Request, urlopen
 from queue import SimpleQueue
@@ -19,7 +20,7 @@ def poll():
     while True:
         try:
             with urlopen(req, timeout=4) as r:
-                frames.put(json.load(r))
+                frames.put(Board(json.load(r)))
         except OSError as e:
             if getattr(e, "code", None) == 401:
                 frames.put("Токен недействителен. Откройте страницу арены.")
@@ -39,22 +40,21 @@ def render():
         if isinstance(w, str):
             window.title(w)
             continue
-        window.title(f'Робот №{w["me"]} · {w["status"]} · такт {w["tick"]}')
+        window.title(f'Робот №{w.id} · {w.status} · такт {w.tick}')
         canvas.delete("all")
-        timers = {(x,y) for x,y,_ in w["timers"]}
-        for y, row in enumerate(w["grid"]):
+        for y, row in enumerate(w.grid):
             for x, cell in enumerate(row):
-                color = {"#":"#42566b","D":"#cf963a","S":"#30a285","H":"#9d82be"}.get(cell)
-                if (x,y) in timers:
+                color = {Tile.WALL:"#42566b",Tile.DOOR:"#cf963a",Tile.STATION:"#30a285",Tile.LEDGE:"#9d82be"}.get(Tile(cell))
+                if (x,y) in w.timers:
                     color = "#33504f"
                 if color:
                     canvas.create_rectangle(x*24,y*24,x*24+24,y*24+24,fill=color)
-        for x,y,v in w["items"]:
-            canvas.create_text(x*24+12,y*24+12,text={"key":"K","coin":"●","gem":"◆"}[v],fill="gold")
-        for b in w["robots"]:
-            x,y = b["pos"]
-            canvas.create_oval(x*24,y*24,x*24+24,y*24+24,fill="cyan" if b["id"]==w["me"] else "white")
-            canvas.create_text(x*24+12,y*24+12,text=b["id"])
+        for (x,y),v in w.items.items():
+            canvas.create_text(x*24+12,y*24+12,text={Item.KEY:"K",Item.COIN:"●",Item.GEM:"◆"}[v],fill="gold")
+        for b in w.robots.values():
+            x,y = b.pos
+            canvas.create_oval(x*24,y*24,x*24+24,y*24+24,fill="cyan" if b.id==w.id else "white")
+            canvas.create_text(x*24+12,y*24+12,text=b.id)
     window.after(100, render)
 
 

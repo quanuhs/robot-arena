@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kontur-robot-arena"
+version = "4.5.0"
+description = "Python client for the Контур classroom robot arena"
+requires-python = ">=3.10"
+dependencies = ["websockets>=14,<17"]
+
+[tool.setuptools]
+packages = ["robot_arena"]
